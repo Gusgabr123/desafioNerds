@@ -39,25 +39,32 @@
       </form>
 
       <section class="list-section">
-        <h3>Integrantes cadastrados</h3>
+  <h3>Integrantes cadastrados</h3>
 
-        <div
-          class="user-card"
-          v-for="usuario in usuariosArray"
-          :key="usuario.matricula"
-        >
-          <strong>{{ usuario.nome }}</strong>
-          <span>{{ usuario.email }}</span>
-          <small>Matrícula: {{ usuario.matricula }}</small>
-        </div>
-      </section>
+  <!-- CAMPO DE BUSCA -->
+  <input
+    type="text"
+    v-model="busca"
+    placeholder="Buscar por nome..."
+    class="search-input"
+  />
+
+  <div
+    class="user-card"
+    v-for="usuario in usuariosFiltrados"
+    :key="usuario.matricula">
+    <strong>{{ usuario.nome }}</strong>
+    <span>{{ usuario.email }}</span>
+    <small>Matrícula: {{ usuario.matricula }}</small>
+  </div>
+</section>
     </section>
   </main>
 </template>
 
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import usuarios from "@/service/usuarios";
 
 const nome = ref("");
@@ -65,6 +72,9 @@ const email = ref("");
 const matricula = ref("");
 const resposta = ref("");
 const usuariosArray = ref([]);
+
+/* NOVO */
+const busca = ref("");
 
 async function cadastrarUsuario() {
   const payload = {
@@ -92,6 +102,15 @@ async function buscarUsuarios() {
 function apenasNumeros() {
   matricula.value = matricula.value.replace(/\D/g, "");
 }
+
+/* FILTRO POR NOME */
+const usuariosFiltrados = computed(() => {
+  if (!busca.value) return usuariosArray.value;
+
+  return usuariosArray.value.filter((usuario) =>
+    usuario.nome.toLowerCase().includes(busca.value.toLowerCase())
+  );
+});
 
 onMounted(buscarUsuarios);
 </script>
@@ -229,6 +248,23 @@ onMounted(buscarUsuarios);
     grid-template-columns: 1fr;
   }
 }
+.search-input {
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px;
+  color: #e5e7eb;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: #64748b;
+}
+
+.search-input:focus {
+  border-color: #38bdf8;
+}
+
 
 
 </style>
